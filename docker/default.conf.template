@@ -1,0 +1,61 @@
+server {
+  listen 8080;
+  server_name _;
+  root /usr/share/nginx/html;
+  index index.html;
+
+  resolver ${NGINX_LOCAL_RESOLVERS} valid=30s;
+
+  gzip on;
+  gzip_types text/css application/javascript application/json image/svg+xml;
+  gzip_min_length 1024;
+
+  add_header X-Content-Type-Options nosniff always;
+  add_header X-Frame-Options DENY always;
+  add_header Referrer-Policy same-origin always;
+
+  location = /healthz {
+    default_type text/plain;
+    return 200 'ok';
+  }
+
+  # API del backend. Tablero y API comparten origen: no hace falta CORS.
+  # ^~ evita que la regla de .js/.css de abajo capture los archivos de Swagger (/api/docs).
+  location ^~ /api/ {
+    set $backend "${BACKEND_URL}";
+    proxy_pass $backend$request_uri;
+    proxy_http_version 1.1;
+    proxy_set_header Connection "";
+    proxy_set_header Host $proxy_host;
+    # Se reemplaza (no se añade) para que el cliente no pueda falsificar su dirección.
+    proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_ssl_server_name on;
+    client_max_body_size 100k;
+    # "Verificar ahora" responde cuando termina la ronda completa.
+    proxy_read_timeout 120s;
+  }
+
+  # Logos e iconos de marca.
+  location ^~ /brand/ {
+    add_header X-Content-Type-Options nosniff always;
+    add_header Cache-Control "public, max-age=604800";
+    try_files $uri =404;
+  }
+
+  # Archivos con hash en el nombre: caché indefinida.
+  location ~* \.(?:js|css)$ {
+    add_header X-Content-Type-Options nosniff always;
+    add_header Cache-Control "public, max-age=31536000, immutable";
+    try_files $uri =404;
+  }
+
+  # SPA. index.html nunca se cachea para que un despliegue se vea de inmediato.
+  location / {
+    add_header X-Content-Type-Options nosniff always;
+    add_header X-Frame-Options DENY always;
+    add_header Referrer-Policy same-origin always;
+    add_header Cache-Control "no-cache";
+    try_files $uri /index.html;
+  }
+}

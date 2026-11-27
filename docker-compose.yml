@@ -1,0 +1,17 @@
+# Despliegue INDEPENDIENTE del tablero (Angular + nginx). La API se despliega aparte desde app-comfapp_status.
+#
+#   cp .env.example .env    # pon en BACKEND_URL la dirección de la API
+#   docker compose up -d --build
+name: comfapp-status-front
+
+services:
+  front:
+    build: .
+    environment:
+      BACKEND_URL: ${BACKEND_URL:?Define BACKEND_URL en .env (URL de la API)}
+    ports:
+      - '${FRONT_PORT:-8095}:8080'
+    # Permite BACKEND_URL=http://host.docker.internal:PUERTO cuando la API corre en este mismo equipo.
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+    restart: unless-stopped

@@ -1,0 +1,122 @@
+/* Los colores, la tipografía (Poppins) y los radios vienen de public/brand/css/comfasucre-tokens.css (Manual de Marca 2025). */
+/* Tonos funcionales de estado (no son de marca): fondos suaves y texto oscuro para cumplir contraste AA. */
+:root {
+  --app-danger-soft: #fbecec;
+  --app-danger-ink: #a12a2f;
+  --app-warning-soft: #fdf3d6;
+  --app-warning-ink: #7a5600;
+  --app-ok-ink: #4f6610;
+
+  /* Un color por estado: punto, barra del historial y borde de la tarjeta. */
+  --state-up: var(--cs-green);
+  --state-degraded: var(--cs-warning);
+  --state-down: var(--cs-danger);
+  --state-unknown: var(--cs-gray-400);
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+}
+
+body {
+  background: var(--cs-gray-50);
+  color: var(--cs-gray-700);
+  font: 400 15px/1.5 var(--cs-font);
+  font-variant-numeric: tabular-nums;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+h1,
+h2,
+h3 {
+  color: var(--cs-navy);
+  font-weight: 600;
+  margin: 0;
+}
+
+a {
+  color: var(--cs-navy);
+}
+
+:focus-visible {
+  outline: 3px solid var(--cs-sky-700);
+  outline-offset: 2px;
+}
+
+.muted {
+  color: var(--cs-gray-600);
+}
+
+/* ---------- Botones (píldora) ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid var(--cs-gray-400);
+  background: var(--cs-white);
+  color: var(--cs-navy);
+  border-radius: var(--cs-radius-pill);
+  padding: 8px 18px;
+  font-weight: 500;
+  font-size: 0.9rem;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+}
+.btn:hover {
+  border-color: var(--cs-navy);
+  background: var(--cs-navy-50);
+}
+.btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.btn-primary {
+  background: var(--cs-navy);
+  border-color: var(--cs-navy);
+  color: var(--cs-white);
+  font-weight: 600;
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--cs-navy-700);
+  border-color: var(--cs-navy-700);
+}
+
+/* ---------- Estados ---------- */
+.state {
+  display: inline-block;
+  padding: 2px 11px;
+  border-radius: var(--cs-radius-pill);
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.state.up {
+  background: var(--cs-green-100);
+  color: var(--app-ok-ink);
+}
+.state.degraded {
+  background: var(--app-warning-soft);
+  color: var(--app-warning-ink);
+}
+.state.down {
+  background: var(--app-danger-soft);
+  color: var(--app-danger-ink);
+}
+.state.unknown {
+  background: var(--cs-gray-200);
+  color: var(--cs-gray-700);
+}

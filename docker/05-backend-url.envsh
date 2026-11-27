@@ -1,0 +1,31 @@
+#!/bin/sh
+# Lo carga el entrypoint de nginx antes de procesar las plantillas.
+# BACKEND_URL: dirección con la que este contenedor alcanza la API (se despliega aparte).
+#   http://<servicio-interno>:3000 · https://api-status.dominio.co · http://host.docker.internal:3000
+if [ -z "$BACKEND_URL" ]; then
+  echo "ERROR: falta BACKEND_URL (ej: http://status-back:3000)" >&2
+  exit 1
+fi
+case "$BACKEND_URL" in
+  http://*|https://*) ;;
+  *)
+    echo "ERROR: BACKEND_URL debe empezar por http:// o https:// (valor actual: $BACKEND_URL)" >&2
+    exit 1
+    ;;
+esac
+
+# Una barra final haría que nginx reemplace la ruta de cada petición.
+BACKEND_URL="${BACKEND_URL%/}"
+
+# nginx resuelve BACKEND_URL por DNS en cada petición (así arranca aunque la API aún no exista),
+# pero ese resolvedor ignora /etc/hosts. Los nombres que solo existen ahí (host.docker.internal,
+# extra_hosts) se sustituyen por su IP. Los nombres DNS normales no se tocan.
+backend_host=$(printf '%s' "$BACKEND_URL" | sed -E 's#^[a-z]+://([^/:]+).*#\1#')
+hosts_ip=$(awk -v h="$backend_host" '$1 !~ /^#/ { for (i = 2; i <= NF; i++) if ($i == h) { print $1; exit } }' /etc/hosts)
+if [ -n "$hosts_ip" ] && [ "$backend_host" != "localhost" ]; then
+  BACKEND_URL=$(printf '%s' "$BACKEND_URL" | sed "s#://$backend_host#://$hosts_ip#")
+  echo "BACKEND_URL: $backend_host está en /etc/hosts, se usa $hosts_ip" >&2
+fi
+
+export BACKEND_URL
+echo "Tablero conectado a la API en $BACKEND_URL" >&2
