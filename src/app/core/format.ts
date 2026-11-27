@@ -1,4 +1,11 @@
-import type { CheckState, HistoryPoint, ServiceStatus, StatusReport, TargetKind } from './models';
+import type {
+  CheckState,
+  HistoryPoint,
+  ServiceStatus,
+  StatusReport,
+  TargetInput,
+  TargetKind,
+} from './models';
 
 export const STATE_TEXT: Record<CheckState, string> = {
   up: 'Operativa',
@@ -74,4 +81,23 @@ export function errorMessage(err: unknown): string {
   }
   if (e?.status) return `El servidor de estado respondió ${e.status}.`;
   return e?.message || 'Ocurrió un error inesperado.';
+}
+
+/**
+ * Arma el destino que se envía al guardar. Vacío = la aplicación no tiene ese destino.
+ * Conserva las opciones avanzadas (`expectStatus`, `expectText`) que el formulario no muestra.
+ */
+export function buildTarget(
+  url: string,
+  option: 'expectJson' | 'checkAssets',
+  checked: boolean,
+  previous: TargetInput | null,
+): TargetInput | null {
+  const clean = url.trim();
+  if (!clean) return null;
+  const target: TargetInput = { url: clean };
+  if (previous?.expectStatus) target.expectStatus = previous.expectStatus;
+  if (previous?.expectText) target.expectText = previous.expectText;
+  if (!checked) target[option] = false;
+  return target;
 }

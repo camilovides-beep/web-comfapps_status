@@ -46,3 +46,28 @@ export interface StatusReport {
   };
   services: ServiceStatus[];
 }
+
+/** Un destino tal como se guarda en el catálogo (panel de administración). */
+export interface TargetInput {
+  url: string;
+  expectStatus?: number[];
+  expectText?: string;
+  /** Backend: exigir JSON. Si falta, sí. */
+  expectJson?: boolean;
+  /** Frontend: comprobar también el script principal. Si falta, sí. */
+  checkAssets?: boolean;
+}
+
+export interface CatalogEntry {
+  id: string;
+  name: string;
+  description: string;
+  frontend: TargetInput | null;
+  backend: TargetInput | null;
+}
+
+export interface Session {
+  /** false: el servidor no tiene ADMIN_PASSWORD y el panel está deshabilitado. */
+  enabled: boolean;
+  user: string | null;
+}

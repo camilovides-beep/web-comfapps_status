@@ -44,6 +44,7 @@ const REFRESH_MS = 15_000;
           </p>
         }
       </div>
+      <a class="btn" href="#/admin">Administrar</a>
       <button
         type="button"
         class="btn btn-primary"
@@ -137,7 +138,7 @@ const REFRESH_MS = 15_000;
                 </div>
               } @empty {
                 <p class="unset muted">
-                  No tiene URL en el catálogo (<code>config/services.json</code>).
+                  Aún no tiene URLs. Se agregan en <a href="#/admin">Administrar</a>.
                 </p>
               }
             </article>
@@ -320,10 +321,6 @@ const REFRESH_MS = 15_000;
     .unset {
       margin: 14px 0 0;
       font-size: 0.88rem;
-    }
-    code {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.8rem;
     }
     .target {
       display: grid;

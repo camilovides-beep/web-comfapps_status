@@ -1,4 +1,12 @@
-import { ago, errorMessage, formatLatency, headline, sortServices, stripBars } from './format';
+import {
+  ago,
+  buildTarget,
+  errorMessage,
+  formatLatency,
+  headline,
+  sortServices,
+  stripBars,
+} from './format';
 import type { ServiceStatus } from './models';
 
 const summary = (over: Partial<Record<'up' | 'degraded' | 'down' | 'unknown', number>>) => ({
@@ -51,5 +59,19 @@ describe('format', () => {
   it('errorMessage', () => {
     expect(errorMessage({ status: 429, error: { error: 'Espera 5 s' } })).toBe('Espera 5 s');
     expect(errorMessage({ status: 0 })).toBe('No hay conexión con el servidor de estado.');
+  });
+
+  it('buildTarget: vacío es sin destino; conserva las opciones avanzadas', () => {
+    expect(buildTarget('  ', 'expectJson', true, null)).toBeNull();
+    expect(buildTarget(' https://a.test/h ', 'expectJson', true, null)).toEqual({
+      url: 'https://a.test/h',
+    });
+    expect(
+      buildTarget('https://a.test', 'checkAssets', false, {
+        url: 'https://viejo.test',
+        expectStatus: [200],
+        expectText: 'ok',
+      }),
+    ).toEqual({ url: 'https://a.test', expectStatus: [200], expectText: 'ok', checkAssets: false });
   });
 });
